@@ -1,0 +1,137 @@
+#include <SoftwareSerial.h>
+
+#include <TinyGPS++.h>
+
+#define TRIG_PIN 2
+
+#define ECHO_PIN 3
+
+#define BUZZER_PIN 4
+
+#define GSM_RX 10
+
+#define GSM_TX 11
+
+#define GPS_RX 8
+
+#define GPS_TX 9
+
+Software Serial sim900(GSM_RX, GSM_TX); SoftwareSerial gpsSerial(GPS_RX, GPS_TX); TinyGPSPlus gps;
+const String PHONE = "+917561012566"; const float fenceLat = 9.9935; const float fenceLon = 76.3581; const float maxDistance 100:
+
+void setup() {
+
+Serial.begin(9600);
+
+sim900.begin(9600):
+
+gpsSerial.begin(9600);
+
+pinMode(TRIG_ PIN, OUTPUT);
+
+pinMode(ECHO_PIN, INPUT);
+
+pinMode(BUZZER_PIN, OUTPUT);
+
+sim900.printIn("AT");
+
+delay(1000);
+
+sim900.printIn("AT+CMGF=1");
+
+delay(1000);
+
+}
+void loop() {
+
+detectObject();
+
+checkGeofence():
+
+delay(1000)
+
+void detect Object() {
+
+long duration, distance;
+
+digitalWrite(TRIG_PIN, LOW);
+
+delayMicroseconds(2);
+
+digitalWrite(TRIG_PIN, HIGH);
+
+delayMicroseconds(10)
+
+digitalWrite(TRIG_PIN, LOW);
+
+duration = pulseln(ECHO_PIN, HIGH); distance = duration* 0.034/2;
+
+Serial.print ("Distance: ");
+
+Serial. print(distance);
+
+Serial. printIn(" cm");
+// Function to get GPS location
+
+void getGPS(float &latitude, float &longitude) (
+
+while (gpsSerial.available()) (
+
+gps.encode(gpsSerial.read());
+
+if (gps.location.isUpdated()) {
+
+latitude= gps.location.lat();
+
+longitude = gps.location.Ing()
+
+Serial.print("Latitude: "); Serial.printin (latitude, 6)
+
+Serial.print("Longitude: "); Serial.printIn (longitude, 6);
+
+Serial.printIn ("Waiting for GPS data..
+
+latitude = 0.0;
+
+longitude = 0.0;
+
+float getDistance(float lat1, float lon1, float lat2, float lon2) (
+
+float R = 6371000; // Earth radius in meters
+
+float dLat = radians(lat2 -lat1);
+
+float dLon = radians(lon2 - lon1)
+
+float a = sin(dLat/2)* sin(dLat /2) + cos(radians(lat1)) * cos(radians(lat2))*
+
+sin(dLon/2) * sin(dLon / 2);
+
+float c = 2* atan2(sqrt(a), sqrt(1 -a));
+
+return R* c:
+
+void sendAlert(float lat, float Ion) { String sms = "Alert! Device is outside the geofence. 
+
+\nLocation: " sms += "http://maps.google.com/maps?q="; sms += String(lat, 6) + "," + 
+
+String(lon, 6);
+
+sim900.printIn("AT+CMGF=1");
+
+delay(1000);
+
+sim900.println("AT+CMGS=\" + PHONE + "\"");
+
+delay(1000);
+
+sim900.print(sms);
+
+delay(100);
+
+sim900.write(0x1A);
+
+delay(1000);
+
+Serial.printin("SMS Sent!");}
+
